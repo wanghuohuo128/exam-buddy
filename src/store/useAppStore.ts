@@ -28,6 +28,15 @@ import { addDays, daySlotKind, dayTypeOf, indexExceptions, nowIso, todayKey } fr
  * 启动引导、计划生成、打卡写库、设置更新等会跨页面复用的动作。
  */
 
+/**
+ * 打卡时实际发放的奖励（ARCH 5.10）。
+ * 记进 checkIn 流，作为「鼓励语 15 天 / 单词 30 天不重复」去重窗口的数据来源。
+ */
+export interface RewardRecord {
+  encouragementId?: string;
+  wordIds?: string[];
+}
+
 export interface AppState {
   ready: boolean;
   booting: boolean;
@@ -53,8 +62,8 @@ export interface AppState {
   /** D12：把老库（八科并行）迁移到「注会三科单主线」，保留过去与打卡记录 */
   migratePlanToCpaMainline: (today: DateKey) => Promise<void>;
   settlePastDays: () => Promise<void>;
-  completeTask: (taskId: string, minutes?: number) => Promise<void>;
-  checkInMinutes: (taskId: string, minutes: number) => Promise<void>;
+  completeTask: (taskId: string, minutes?: number, reward?: RewardRecord) => Promise<void>;
+  checkInMinutes: (taskId: string, minutes: number, reward?: RewardRecord) => Promise<void>;
   /** D11：把下一个待学的新课拉到今天待办 */
   pullAheadTask: () => Promise<{ ok: boolean; task?: Task; reason?: string }>;
   /** D11：重排 fromDate 之后的剩余任务（仅未完成任务） */
@@ -301,15 +310,19 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
-  async completeTask(taskId: string, minutes?: number): Promise<void> {
+  async completeTask(taskId: string, minutes?: number, reward?: RewardRecord): Promise<void> {
     const task = await db.tasks.get(taskId);
     if (!task) {
       return;
     }
-    await get().checkInMinutes(taskId, minutes ?? Math.max(0, task.plannedMinutes - task.completedMinutes));
+    await get().checkInMinutes(
+      taskId,
+      minutes ?? Math.max(0, task.plannedMinutes - task.completedMinutes),
+      reward,
+    );
   },
 
-  async checkInMinutes(taskId: string, minutes: number): Promise<void> {
+  async checkInMinutes(taskId: string, minutes: number, reward?: RewardRecord): Promise<void> {
     const task = await db.tasks.get(taskId);
     if (!task || minutes <= 0) {
       return;
@@ -340,8 +353,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       minutes,
       type: 'normal',
       checkedInAt: now,
-      wordIds: [],
-      encouragementId: '',
+      /* ARCH 5.10：把这次实际发放的奖励记进打卡流 —— 这是「15 天鼓励语 / 30 天单词
+       * 不重复」的唯一数据来源（此前这里硬写空值，导致去重窗口永远是空的）。 */
+      wordIds: reward?.wordIds ?? [],
+      encouragementId: reward?.encouragementId ?? '',
     });
 
     const plan = await db.dailyPlans.get(task.date);

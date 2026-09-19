@@ -54,7 +54,12 @@ export function pickWords(input: WordInput): Word[] {
   return take(seededShuffle(candidates, input.seed), Math.min(input.count, candidates.length));
 }
 
-/** 从打卡记录中倒查最近 N 天已发放的鼓励语 id */
+/**
+ * 从打卡记录中倒查最近 N 天已发放的鼓励语 id。
+ *
+ * 边界取**闭区间**：`windowDays = 15` 时，15 天前发过的那一条仍算「15 天内出现过」，
+ * 必须继续排除 —— 否则第 15 天就会重复出现，与「15 天内不重复」的口径不符。
+ */
 export function recentEncouragementIds(
   checkIns: { date: string; encouragementId: string }[],
   today: string,
@@ -62,11 +67,11 @@ export function recentEncouragementIds(
 ): string[] {
   const from = shiftDate(today, -windowDays);
   return checkIns
-    .filter((checkIn) => checkIn.date > from && checkIn.date <= today && checkIn.encouragementId)
+    .filter((checkIn) => checkIn.date >= from && checkIn.date <= today && checkIn.encouragementId)
     .map((checkIn) => checkIn.encouragementId);
 }
 
-/** 从打卡记录中倒查最近 N 天已发放的单词 id */
+/** 从打卡记录中倒查最近 N 天已发放的单词 id（边界同样取闭区间） */
 export function recentWordIds(
   checkIns: { date: string; wordIds: string[] }[],
   today: string,
@@ -75,7 +80,7 @@ export function recentWordIds(
   const from = shiftDate(today, -windowDays);
   const ids: string[] = [];
   for (const checkIn of checkIns) {
-    if (checkIn.date > from && checkIn.date <= today) {
+    if (checkIn.date >= from && checkIn.date <= today) {
       ids.push(...(checkIn.wordIds ?? []));
     }
   }

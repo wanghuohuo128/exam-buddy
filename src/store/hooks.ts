@@ -20,7 +20,7 @@ import type {
   WrongQuestion,
 } from '@/types';
 import { db } from '@/db/db';
-import { todayKey } from '@/lib/date';
+import { addDays, todayKey } from '@/lib/date';
 import { useAppStore } from './useAppStore';
 
 /**
@@ -85,6 +85,19 @@ export function useTasksOfDate(date: DateKey): Task[] {
 
 export function useCheckInsOfDate(date: DateKey): CheckIn[] {
   return useLiveQuery(() => db.checkIns.where('date').equals(date).toArray(), [date], [] as CheckIn[]);
+}
+
+/**
+ * 最近 N 天的打卡记录（含今天）。
+ * 用途：奖励去重窗口（ARCH 5.10 —— 鼓励语 15 天、单词 30 天不重复）。
+ */
+export function useRecentCheckIns(days: number, date: DateKey = todayKey()): CheckIn[] {
+  const from = addDays(date, -days);
+  return useLiveQuery(
+    () => db.checkIns.where('date').between(from, date, true, true).toArray(),
+    [from, date],
+    [] as CheckIn[],
+  );
 }
 
 export function useDailyPlansRange(from: DateKey, to: DateKey): DailyPlan[] {

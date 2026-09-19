@@ -9,6 +9,7 @@ import {
   useDeferrals,
   useEncouragements,
   useExams,
+  useRecentCheckIns,
   useSettings,
   useSlots,
   useSnapshots,
@@ -18,7 +19,7 @@ import {
 } from '@/store/hooks';
 import { todayKey, diffDays } from '@/lib/date';
 import { formatMinutes, safeRate } from '@/lib/format';
-import { pickEncouragement, pickWords } from '@/domain/rewards';
+import { pickEncouragement, pickWords, recentEncouragementIds, recentWordIds } from '@/domain/rewards';
 import { computeDebt } from '@/domain/deferral';
 import { isPlannedIdleDay } from '@/domain/idle-day';
 import TopBar from '@/components/TopBar';
@@ -47,6 +48,16 @@ export default function Home(): JSX.Element {
   const words = useWords();
   const encouragements = useEncouragements();
   const snapshots = useSnapshots();
+  /* ARCH 5.10：奖励去重窗口的数据来源是打卡流（最近 30 天覆盖单词 30 天窗口） */
+  const recentCheckIns = useRecentCheckIns(30);
+  const recentEncouragementIdList = useMemo(
+    () => recentEncouragementIds(recentCheckIns, today, 15),
+    [recentCheckIns, today],
+  );
+  const recentWordIdList = useMemo(
+    () => recentWordIds(recentCheckIns, today, 30),
+    [recentCheckIns, today],
+  );
 
   const completeTask = useAppStore((state) => state.completeTask);
   const showToast = useAppStore((state) => state.showToast);
@@ -65,18 +76,22 @@ export default function Home(): JSX.Element {
   const [aheadEncouragement, setAheadEncouragement] = useState<Encouragement | undefined>(undefined);
   const [pulling, setPulling] = useState<boolean>(false);
 
-  /* DECISIONS D11：抢跑成功时，挑一条抢跑专属鼓励语（与日常打卡语分池）。 */
+  /* DECISIONS D11：抢跑成功时，挑一条抢跑专属鼓励语（与日常打卡语分池）。
+   * 抢跑语池是静态常量（不在 db 里），所以它的「最近展示过」只能记在会话内的对象上：
+   * 刷新后重置是可接受的降级（比每次都重复同一句好）。 */
   useEffect(() => {
     if (!aheadReward) {
       return;
     }
-    setAheadEncouragement(
-      pickEncouragement({
-        encouragements: AHEAD_ENCOURAGEMENTS,
-        recentIds: recentEncouragementIdsOf(AHEAD_ENCOURAGEMENTS),
-        seed: `${today}-ahead-${aheadReward.minutes}`,
-      }),
-    );
+    const picked = pickEncouragement({
+      encouragements: AHEAD_ENCOURAGEMENTS,
+      recentIds: recentEncouragementIdsOf(AHEAD_ENCOURAGEMENTS),
+      seed: `${today}-ahead-${aheadReward.minutes}`,
+    });
+    if (picked) {
+      picked.lastShownAt = new Date().toISOString();
+    }
+    setAheadEncouragement(picked);
   }, [aheadReward, today]);
 
   const mainTasks = useMemo(() => tasks.filter((task) => !task.isBonus), [tasks]);
@@ -112,21 +127,29 @@ export default function Home(): JSX.Element {
     /* DECISIONS D11：这条任务是被「超前学一节」拉过来的 —— 完成它属于抢跑，
      * 由抢跑专属激励层承接，不再重复弹一次日常打卡层。 */
     const isPulledAhead = Boolean(task.scheduledDate && task.date < task.scheduledDate);
-    await completeTask(task.id, minutes);
+    /* 先抽奖再写库：奖励要跟着这次打卡一起入库，去重窗口下一轮才排得上用场 */
+    const picked = isPulledAhead
+      ? undefined
+      : pickEncouragement({
+          encouragements,
+          recentIds: recentEncouragementIdList,
+          seed: `${today}-${task.id}`,
+        });
+    const wordList = isPulledAhead
+      ? []
+      : pickWords({
+          words,
+          count: settings?.wordCountPerCheckIn ?? 3,
+          recentIds: recentWordIdList,
+          seed: `${today}-${task.id}`,
+        });
+    await completeTask(task.id, minutes, {
+      encouragementId: picked?.id,
+      wordIds: wordList.map((word) => word.id),
+    });
     if (isPulledAhead) {
       return;
     }
-    const picked = pickEncouragement({
-      encouragements,
-      recentIds: recentEncouragementIdsOf(encouragements),
-      seed: `${today}-${task.id}`,
-    });
-    const wordList = pickWords({
-      words,
-      count: settings?.wordCountPerCheckIn ?? 3,
-      recentIds: recentWordIdsOf(words),
-      seed: `${today}-${task.id}`,
-    });
     setEncouragement(picked);
     setPickedWords(wordList);
     setRewardMinutes(minutes);
@@ -321,18 +344,11 @@ export default function Home(): JSX.Element {
   );
 }
 
+/** 最近展示过的抢跑鼓励语 id（静态池专用，会话内有效） */
 function recentEncouragementIdsOf(pool: Encouragement[]): string[] {
   return pool
     .filter((item) => Boolean(item.lastShownAt))
     .sort((a, b) => (b.lastShownAt ?? '').localeCompare(a.lastShownAt ?? ''))
     .slice(0, 5)
-    .map((item) => item.id);
-}
-
-function recentWordIdsOf(pool: Word[]): string[] {
-  return pool
-    .filter((item) => Boolean(item.lastShownAt))
-    .sort((a, b) => (b.lastShownAt ?? '').localeCompare(a.lastShownAt ?? ''))
-    .slice(0, 10)
     .map((item) => item.id);
 }
