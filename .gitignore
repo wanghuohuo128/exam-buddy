@@ -1,0 +1,25 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+
+# 环境与本地配置
+*.local
+.env
+.env.*
+
+# 日志（含 logs/ 下的开发期日志）
+*.log
+logs/
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 临时探针与归档（历史遗留目录，避免再次入库）
+.archive-probes/
+*.tmp

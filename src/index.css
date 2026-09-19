@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==================== 基础 ==================== */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #fffbf5;
+  color: #4a3b32;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* iOS 安全区适配 */
+.safe-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* 禁止选中造成的误触（长按打卡按钮不弹菜单） */
+button {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* ==================== 组件层 ==================== */
+
+@layer components {
+  .card {
+    @apply bg-paper rounded-card shadow-card border border-line;
+  }
+
+  .card-soft {
+    @apply bg-apricot-light rounded-card border border-apricot-soft;
+  }
+
+  .btn {
+    @apply rounded-pill px-4 py-2 text-sm font-medium transition-colors duration-150;
+  }
+
+  .btn-primary {
+    @apply btn bg-apricot text-white active:bg-apricot-deep;
+  }
+
+  .btn-ghost {
+    @apply btn bg-apricot-light text-cocoa active:bg-apricot-soft;
+  }
+
+  .btn-quiet {
+    @apply btn bg-mist text-cocoa-soft active:bg-line;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-pill px-2 py-0.5 text-xs;
+  }
+
+  .chip-done {
+    @apply chip bg-sage-soft text-cocoa;
+  }
+
+  .chip-todo {
+    @apply chip bg-mist text-cocoa-muted;
+  }
+
+  .field-label {
+    @apply text-sm text-cocoa-soft;
+  }
+
+  .section-title {
+    @apply text-base font-semibold text-cocoa;
+  }
+
+  .muted {
+    @apply text-sm text-cocoa-muted;
+  }
+}
+
+/* 隐藏滚动条但保留滚动（横向阶段条用） */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
