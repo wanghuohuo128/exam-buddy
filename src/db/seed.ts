@@ -13,7 +13,6 @@ import {
   buildDefaultExceptions,
 } from '@/data/config';
 import { CLOSING_DAY_MINUTES } from '@/data/calendar';
-import { ALL_QUESTIONS } from '@/data/questions';
 import { ENCOURAGEMENTS } from '@/data/encouragements';
 import { WORDS } from '@/data/words';
 import { db, getMeta, setMeta } from './db';
@@ -217,6 +216,10 @@ export async function ensureSeeded(startDate: string): Promise<SeedResult> {
 
   const nowIso = new Date().toISOString();
   const chapters = buildChapters();
+  /* 题库是本项目最大的静态数据（400+ 题 / 122 章）。用动态 import 让它在**真正写库时**
+   * 才下载，首屏主 chunk 因此不必背着它（见 ARCH 9.4 首屏预算）。
+   * 必须在 `db.transaction()` 开始前 await 完 —— Dexie 事务里不能夹非 Dexie 的 await。 */
+  const { ALL_QUESTIONS } = await import('@/data/questions');
   const existing = await db.settings.get('singleton');
   const settings = existing ?? buildDefaultSettings(startDate, nowIso);
   // 已有用户走升级路径时，用他**当前的设置**重建日历（而不是默认设置），
