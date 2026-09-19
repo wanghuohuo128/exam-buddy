@@ -76,6 +76,35 @@ describe('种子数据 · 题库', () => {
       }
     }
   });
+
+  it('题型比例符合 ARCH 10.3（单选 60% / 多选 25% / 判断 15%，±3 个百分点）', () => {
+    const stats = computeQuestionStats(ALL_QUESTIONS, chapters);
+    expect(stats.typeRatioOk, JSON.stringify(stats.typeRatio)).toBe(true);
+    // 具体题型计数：单选必须占绝对多数，判断题不得回到三分之一
+    expect(stats.byType.single).toBeGreaterThan(stats.byType.multiple + stats.byType.judge);
+    expect(stats.byType.judge / stats.total).toBeCloseTo(0.15, 2);
+    expect(stats.byType.multiple / stats.total).toBeCloseTo(0.25, 2);
+  });
+
+  it('判断题集中在初级/中级卷（注会专业阶段不含判断题题型）', () => {
+    const judgeInCpa = ALL_QUESTIONS.filter((q) => q.type === 'judge' && q.subjectId.startsWith('cpa-'));
+    expect(judgeInCpa.length).toBeLessThanOrEqual(6);
+  });
+
+  it('题型改写未移动题目位置：同章题目的 id 后缀仍是 1..n 连续', () => {
+    const byChapter = new Map<string, number[]>();
+    for (const question of ALL_QUESTIONS) {
+      const match = /-(\d+)$/.exec(question.id);
+      expect(match, question.id).not.toBeNull();
+      const list = byChapter.get(question.chapterId) ?? [];
+      list.push(Number(match![1]));
+      byChapter.set(question.chapterId, list);
+    }
+    for (const [chapterId, seqs] of byChapter) {
+      const sorted = [...seqs].sort((a, b) => a - b);
+      expect(sorted, chapterId).toEqual(Array.from({ length: seqs.length }, (_, i) => i + 1));
+    }
+  });
 });
 
 describe('种子数据 · 幂等（重复构建数据量不变）', () => {
