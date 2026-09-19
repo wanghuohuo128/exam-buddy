@@ -29,7 +29,42 @@ import type {
  */
 
 export const DB_NAME = 'exam_buddy';
-export const DB_VERSION = 1;
+/**
+ * 当前 schema 版本（Dexie `version()` 号）。历史 `version()` 调用必须保留，
+ * 否则老库不会走迁移；版本号只能单调递增。
+ *
+ * v1 = 首版表结构 · v2 = 去掉 words / encouragements 上无人使用的 `lastShownAt` 索引
+ */
+export const DB_VERSION = 2;
+/** 首版表结构对应的版本号（单独保留，便于看清「基础 + 增量」的分层） */
+const BASE_SCHEMA_VERSION = 1;
+
+/**
+ * v1 的完整表结构。抽成常量是为了让「老库 → 新库」的迁移测试能用同一份声明
+ * 造出一个真实的 v1 库（见 `tests/db-migration.test.ts`），避免测试里手抄一遍表结构。
+ */
+export const BASE_SCHEMA: Record<string, string> = {
+  settings: 'id',
+  exams: 'id, level, startDate',
+  subjects: 'id, examId, order',
+  chapters: 'id, subjectId, index, [subjectId+index]',
+  stages: 'id, order',
+  slots: 'id, dayType',
+  milestones: 'id, examId, startDate, type',
+  exceptions: 'date, type',
+  tasks: 'id, date, [date+slotId], subjectId, chapterId, status, planVersion, type',
+  dailyPlans: 'id, date, status, dayType',
+  checkIns: 'id, date, [date+slotId], type, makeupForDate',
+  questions: 'id, chapterId, subjectId, type, isHighFrequency',
+  attempts: 'id, chapterId, date, source',
+  answers: 'id, attemptId, questionId',
+  wrongQuestions: 'id, questionId, subjectId, chapterId, mastered, nextReviewDate',
+  words: 'id, level, lastShownAt',
+  encouragements: 'id, tone, lastShownAt',
+  deferrals: 'id, fromDate, status',
+  snapshots: 'date',
+  appMeta: 'key',
+};
 export const BACKUP_SCHEMA_VERSION = 1;
 
 export class ExamBuddyDb extends Dexie {
@@ -56,28 +91,20 @@ export class ExamBuddyDb extends Dexie {
 
   constructor(name: string = DB_NAME) {
     super(name);
+    this.version(BASE_SCHEMA_VERSION).stores(BASE_SCHEMA);
+
+    /* v2：去掉 words / encouragements 上的 `lastShownAt` 索引 ——
+     * 奖励去重已统一走打卡窗口（`domain/rewards.ts` 的 15 / 30 天），没有任何查询再按它排序；
+     * 抢跑语池是静态常量、其「本会话已展示」只记在内存对象上。
+     * 只删索引，类型里的字段保留（`Home.tsx` 仍在用）。 */
     this.version(DB_VERSION).stores({
-      settings: 'id',
-      exams: 'id, level, startDate',
-      subjects: 'id, examId, order',
-      chapters: 'id, subjectId, index, [subjectId+index]',
-      stages: 'id, order',
-      slots: 'id, dayType',
-      milestones: 'id, examId, startDate, type',
-      exceptions: 'date, type',
-      tasks: 'id, date, [date+slotId], subjectId, chapterId, status, planVersion, type',
-      dailyPlans: 'id, date, status, dayType',
-      checkIns: 'id, date, [date+slotId], type, makeupForDate',
-      questions: 'id, chapterId, subjectId, type, isHighFrequency',
-      attempts: 'id, chapterId, date, source',
-      answers: 'id, attemptId, questionId',
-      wrongQuestions: 'id, questionId, subjectId, chapterId, mastered, nextReviewDate',
-      words: 'id, level, lastShownAt',
-      encouragements: 'id, tone, lastShownAt',
-      deferrals: 'id, fromDate, status',
-      snapshots: 'date',
-      appMeta: 'key',
+      words: 'id, level',
+      encouragements: 'id, tone',
     });
+
+    /* PWA 可能同时开着旧标签页：老连接不主动让路，升级事务会被永久阻塞，
+     * 表现为「应用一直停在启动骨架」。收到 versionchange 就关掉自己。 */
+    this.on('versionchange', () => this.close());
   }
 }
 

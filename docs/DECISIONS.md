@@ -446,6 +446,16 @@ QA 在验证中发现自主复习日卡片曾承诺「错题重练」「背单�
 3. ~~同一天同一章节第二次自测仍会覆盖当天那条 attempt~~ —— **已处理**：`buildQuizAttempt` 新增 `seq`，
    第一套保持原 id，第二套起追加 `-2`、`-3`…；`Quiz.tsx` 按当天同章已有条数计算序号。
 4. 无 RTL / 无 fake-indexeddb，页面渲染与真实 `db.attempts.put` 落库无法在单测中覆盖，以「纯函数断言 + 接线静态断言」兜住；真实链路需人工点一次「我的 → 自测」确认。（**仍未处理**）
+   > 注：`fake-indexeddb` 已引入（`tests/bootstrap.test.ts` / `tests/db-migration.test.ts`），
+   > 现在**能**覆盖真实落库链路；本条只剩「页面渲染」一半没覆盖（需要 RTL）。
+
+### 独立立项（本轮不处理，登记备查）
+
+5. **开发依赖安全公告**：`npm audit` 报 7 项（1 critical：vitest UI 任意文件读；1 high：vite 路径穿越；
+   2 moderate：esbuild dev server、react-router open redirect）。均为**开发期依赖**，
+   本应用零后端、不使用 `vitest --ui`、`react-router` 未使用会受影响的 data API，实际风险低。
+   修复需要跨大版本升级（vite 5 → 6/7、vitest 2 → 3），会牵动构建配置与 `@vitejs/plugin-react`。
+   **按「单项独立」处理：单独一次依赖升级迭代，不与功能改动混在一起。**
 
 ---
 

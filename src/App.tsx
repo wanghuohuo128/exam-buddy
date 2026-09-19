@@ -1,8 +1,8 @@
 import { Navigate, Route, HashRouter as Router, Routes, useLocation } from 'react-router-dom';
-import { COMMON } from '@/copy/strings';
 import { useBootstrap, useSettings } from '@/store/hooks';
 import BottomNav from '@/components/BottomNav';
 import ReminderWatcher from '@/components/ReminderWatcher';
+import StartupSkeleton from '@/components/StartupSkeleton';
 import TodayTaskModal from '@/components/TodayTaskModal';
 import Onboarding from '@/pages/Onboarding';
 import Home from '@/pages/Home';
@@ -21,11 +21,8 @@ function Shell(): JSX.Element {
   const settings = useSettings();
 
   if (!ready) {
-    return (
-      <div className="flex min-h-full items-center justify-center bg-cream">
-        <p className="muted">{COMMON.loading}</p>
-      </div>
-    );
+    /* 启动期间用 localStorage 镜像渲染骨架，避免白屏（镜像不可用时自动退回加载文案） */
+    return <StartupSkeleton />;
   }
 
   const needOnboarding = !settings?.onboardingDone && location.pathname !== '/onboarding';

@@ -254,24 +254,43 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
+  /**
+   * 结算所有「已过去但还没结算」的日子（ARCH 5.5 / T05）。
+   *
+   * 性能约定（首屏关键路径）：结算窗口 = [lastSettledDate + 1, 昨天]。
+   * - 窗口为空（今天已经结算过 / 计划还没开始）→ **一次读都不做**直接返回；
+   * - 有窗口时也只按 `date` 索引读窗口内的 `tasks` / `checkIns`（稳态下 = 1 天），
+   *   而不是把整年 1000+ 条任务全表读进来；`snapshots` 只取最后一条。
+   * `dailyPlans` 仍是区间读（≤352 行小对象）：planMap 与「累计值」都需要它，
+   * 而累计值必须是精确值，不能用快照里 round2 过的小时数近似。
+   */
   async settlePastDays(): Promise<void> {
     const settings = get().settings ?? (await getSettings());
     if (!settings) {
       return;
     }
     const today = todayKey();
-    const [dailyPlans, tasks, checkIns, exceptions, snapshots] = await Promise.all([
-      db.dailyPlans.toArray(),
-      db.tasks.toArray(),
-      db.checkIns.toArray(),
+    const from = settings.lastSettledDate
+      ? addDays(settings.lastSettledDate, 1)
+      : settings.planStartDate;
+    const lastSettleable = addDays(today, -1);
+    if (from > lastSettleable) {
+      return;
+    }
+
+    const [dailyPlans, tasks, checkIns, exceptions, lastSnapshot] = await Promise.all([
+      db.dailyPlans
+        .where('date')
+        .between(settings.planStartDate, lastSettleable, true, true)
+        .toArray(),
+      db.tasks.where('date').between(from, lastSettleable, true, true).toArray(),
+      db.checkIns.where('date').between(from, lastSettleable, true, true).toArray(),
       db.exceptions.toArray(),
-      db.snapshots.toArray(),
+      db.snapshots.orderBy('date').last(),
     ]);
     if (dailyPlans.length === 0) {
       return;
     }
-    const sortedSnapshots = [...snapshots].sort((a, b) => a.date.localeCompare(b.date));
-    const lastSnapshot = sortedSnapshots[sortedSnapshots.length - 1];
     const settledPlans = dailyPlans.filter((plan) => plan.settled);
     const cumulativePlanned = settledPlans.reduce((sum, plan) => sum + plan.totalPlannedMinutes, 0);
     const cumulativeCompleted = settledPlans.reduce(
@@ -280,7 +299,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     );
 
     const outcome = settleRange({
-      fromDate: settings.planStartDate,
+      fromDate: from,
       todayKey: today,
       dailyPlans,
       tasks,
@@ -537,8 +556,10 @@ export const useAppStore = create<AppState>((set, get) => ({
 
 /** 把首屏骨架需要的 6 个字段镜像到 localStorage */
 async function syncMirror(settings: Settings): Promise<void> {
-  const [plan, snapshots] = await Promise.all([db.dailyPlans.get(todayKey()), db.snapshots.toArray()]);
-  const latest = [...snapshots].sort((a, b) => a.date.localeCompare(b.date)).pop();
+  const [plan, latest] = await Promise.all([
+    db.dailyPlans.get(todayKey()),
+    db.snapshots.orderBy('date').last(),
+  ]);
   writeMirror({
     onboardingDone: settings.onboardingDone,
     intensity: settings.intensity,
