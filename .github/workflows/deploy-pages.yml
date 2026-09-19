@@ -1,0 +1,57 @@
+name: Deploy to GitHub Pages
+
+# 推送到 master 即自动构建并发布到 GitHub Pages。
+# 站点地址：https://<用户名>.github.io/<仓库名>/
+# 之所以走 Actions 而不是「Deploy from a branch」：构建产物不入源码历史（dist 在 .gitignore 里），
+# 由 CI 现场构建；configure-pages 的 enablement: true 会在首次运行时自动开启 Pages。
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 构建（typecheck:all + vite build）
+        run: npm run build
+
+      - name: 开启 / 读取 Pages 配置
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: 上传静态产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
