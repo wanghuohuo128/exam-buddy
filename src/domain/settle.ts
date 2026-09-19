@@ -21,9 +21,6 @@ import { computeDebt } from './deferral';
 /** 判定「有效学习日」的最小完成分钟 */
 export const MIN_EFFECTIVE_MINUTES = 15;
 
-/** 偏差换算：每 60 分钟欠账折算为 1「偏差小时」 */
-export const DEVIATION_MINUTES_PER_HOUR = 60;
-
 /**
  * 判断是否需要跳过结算。
  * 跳过条件：日期未过完（>= todayKey）、当日无计划、当日已结算。

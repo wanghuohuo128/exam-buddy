@@ -67,11 +67,23 @@ export function collectStrings(node: unknown, path = '', out: { path: string; va
 
 /**
  * 扫描任意对象树，返回命中的负面词结果。
+ *
+ * 白名单：整条文案只要命中 `WARNING_WHITELIST` 中的技术性措辞，就整体跳过检查 ——
+ * 否则「逾期未缴费将报名无效」这类**必要的技术告知**会被负面清单误伤。
+ *
+ * 取舍说明：选择「整条放行」而不是词级挖空，原因是中文写法不可穷举
+ * （「不缴费 / 未缴费 / 没缴费」），词级挖空反而会漏掉真正的告知；代价是
+ * 同一条文案里若混入施压措辞也会一起放行 —— 因此这类文案只应出现在
+ * `docs` 与设置页的静态常量里，逐条人工复核。
+ *
  * @param node 待扫描对象（通常是 STRINGS）
  */
 export function scanCopy(node: unknown): { path: string; word: string; value: string }[] {
   const hits: { path: string; word: string; value: string }[] = [];
   for (const leaf of collectStrings(node)) {
+    if (isWhitelisted(leaf.value)) {
+      continue;
+    }
     for (const word of NEGATIVE_WORDS) {
       if (leaf.value.includes(word)) {
         hits.push({ path: leaf.path, word, value: leaf.value });
@@ -79,6 +91,11 @@ export function scanCopy(node: unknown): { path: string; word: string; value: st
     }
   }
   return hits;
+}
+
+/** 该条文案是否属于「技术性警告」白名单场景 */
+export function isWhitelisted(value: string): boolean {
+  return WARNING_WHITELIST.some((phrase) => value.includes(phrase));
 }
 
 /**

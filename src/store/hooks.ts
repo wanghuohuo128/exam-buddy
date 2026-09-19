@@ -101,14 +101,6 @@ export function useSnapshots(): ProgressSnapshot[] {
   return [...snapshots].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export function useQuestionsOfChapter(chapterId: string): Question[] {
-  return useLiveQuery(
-    () => db.questions.where('chapterId').equals(chapterId).toArray(),
-    [chapterId],
-    [] as Question[],
-  );
-}
-
 export function useAllQuestions(): Question[] {
   return useLiveQuery(() => db.questions.toArray(), [], [] as Question[]);
 }
@@ -132,16 +124,6 @@ export function useDeferrals(): Deferral[] {
 /** 今日主线任务（不含加餐） */
 export function useTodayMainTasks(): Task[] {
   return useTasksOfDate(todayKey()).filter((task) => !task.isBonus);
-}
-
-/** 今日加餐任务 */
-export function useTodayBonusTasks(): Task[] {
-  return useTasksOfDate(todayKey()).filter((task) => task.isBonus);
-}
-
-/** 全部任务数（用于判断是否已生成计划） */
-export function useTaskCount(): number {
-  return useLiveQuery(() => db.tasks.count(), [], 0);
 }
 
 /** 日期区间内的任务（日历导出用） */

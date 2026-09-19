@@ -2,7 +2,7 @@ import type { DateKey, PhaseDef, PhaseSubject, StageId } from '@/types';
 import { CHAPTER_ROWS } from '@/data/chapters';
 import { EXAMS, P2_SPLIT_RATIO, PLAN_RANGE } from '@/data/config';
 import { addDays, diffDays } from '@/lib/date';
-import { CPA_MAINLINE_SUBJECT_IDS, P1_SERIAL_DEMAND_MINUTES, SERIAL_END_GUARD_DAYS, SERIAL_SUBJECT_ORDER } from './constants';
+import { CPA_MAINLINE_SUBJECT_IDS, P1_SERIAL_DEMAND_MINUTES, SERIAL_END_GUARD_DAYS } from './constants';
 
 /**
  * 阶段推导（DECISIONS D12 §4 / ARCH D12 §4）。
@@ -210,6 +210,3 @@ export function resolvePhases(input: PhaseResolutionInput = {}): PhaseDef[] {
 export function isScheduledSubject(subjectId: string, phases: PhaseDef[]): boolean {
   return phases.some((phase) => phase.subjects.some((subject) => subject.subjectId === subjectId));
 }
-
-/** 派生阶段列表时使用的串行科目顺序（供调用方复用） */
-export const DEFAULT_SERIAL_ORDER = SERIAL_SUBJECT_ORDER;

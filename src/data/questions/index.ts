@@ -117,12 +117,3 @@ export function getQuestionStats(chapters: Chapter[]): QuestionStats {
 export function questionsOfChapter(questions: Question[], chapterId: string): Question[] {
   return questions.filter((question) => question.chapterId === chapterId);
 }
-
-/** 按题型统计占比，便于 dev 自检题型分布是否符合 60/25/15 */
-export function typeDistribution(questions: Question[]): Record<string, number> {
-  const result: Record<string, number> = { single: 0, multiple: 0, judge: 0 };
-  for (const question of questions) {
-    result[question.type] = (result[question.type] ?? 0) + 1;
-  }
-  return result;
-}

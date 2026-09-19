@@ -400,5 +400,3 @@ export const STRINGS = {
   SETTINGS,
   ERROR,
 } as const;
-
-export type StringsTree = typeof STRINGS;

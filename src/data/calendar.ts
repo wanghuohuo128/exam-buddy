@@ -82,16 +82,6 @@ export function expandRange(from: DateKey, to: DateKey): DateKey[] {
   return result;
 }
 
-/** 本地时间语义的星期判定（0 = 周日） */
-export function weekdayOf(key: DateKey): number {
-  return parseKey(key).getDay();
-}
-
-export function isWeekendKey(key: DateKey): boolean {
-  const day = weekdayOf(key);
-  return day === 0 || day === 6;
-}
-
 /* ==================== 结账日规则（DECISIONS D9） ==================== */
 
 /**
@@ -113,18 +103,6 @@ export function isMonthlyClosingDay(key: DateKey): boolean {
 /** 列出区间内全部结账日（未做优先级过滤） */
 export function closingDaysInRange(from: DateKey, to: DateKey): DateKey[] {
   return expandRange(from, to).filter(isMonthlyClosingDay);
-}
-
-/* ==================== 节假日查询 ==================== */
-
-/** 找出某天所属的法定节假日定义（无则 undefined） */
-export function holidayAt(key: DateKey): HolidayDef | undefined {
-  return HOLIDAY_DEFS.find((item) => key >= item.from && key <= item.to);
-}
-
-/** 某天是否法定节假日 */
-export function isHolidayKey(key: DateKey): boolean {
-  return Boolean(holidayAt(key));
 }
 
 /* ==================== 例外日构建 ==================== */
@@ -271,27 +249,4 @@ export function buildCalendarExceptions(options: CalendarOptions): CalendarBuild
     holidayDays: effectiveHolidays,
     upgradedDays: [...new Set(upgradedDays)].sort(),
   };
-}
-
-/** 结账日 / 假日的展示标签（UI 图例用） */
-export function exceptionLabelOf(day?: ExceptionDay): string {
-  if (!day) {
-    return '';
-  }
-  if (day.label) {
-    return day.label;
-  }
-  if (day.type === LIGHT_DAY_TYPE) {
-    return '结账日·轻量';
-  }
-  if (day.type === 'holiday') {
-    return '法定假日';
-  }
-  if (day.type === 'crash') {
-    return 'P4 冲刺';
-  }
-  if (day.type === 'rest') {
-    return '休息';
-  }
-  return '加班';
 }

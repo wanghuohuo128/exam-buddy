@@ -266,8 +266,3 @@ function finalize(
     reducedChapterIds: Array.from(state.reduced),
   };
 }
-
-/** 裁剪后是否需要「分数压缩」的温和提示 */
-export function needsTrimNotice(report: TrimReport): boolean {
-  return report.ratioBefore < FEASIBILITY_MIN_RATIO;
-}

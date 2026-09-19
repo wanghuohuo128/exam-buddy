@@ -3,6 +3,7 @@ import { STRINGS } from '@/copy/strings';
 import {
   NEGATIVE_WORDS,
   RECOMMENDED_PHRASES,
+  WARNING_WHITELIST,
   assertCleanCopy,
   collectStrings,
   scanCopy,
@@ -83,6 +84,16 @@ describe('P0-24 · 文案负面清单', () => {
     expect(words).toContain('落后');
     expect(words).toContain('又没');
     expect(words).toContain('没完成');
+  });
+
+  it('技术性警告白名单生效：报名 / 缴费提示放行，其余仍拦截', () => {
+    // 整条命中白名单 → 放行（否则「逾期未缴费将报名无效」这类必要告知会被误伤）
+    expect(scanCopy({ notice: '逾期未缴费将报名无效，请按官方通知操作' })).toHaveLength(0);
+    // 去掉技术措辞后，同一句话必须被抓到
+    expect(scanCopy({ notice: '逾期未处理会取消资格' }).map((h) => h.word)).toContain('逾期');
+    // 白名单只作用于命中它的那一条，不影响其它文案
+    expect(scanCopy({ notice: '你已经落后很多了' }).map((h) => h.word)).toContain('落后');
+    expect(WARNING_WHITELIST.length).toBeGreaterThan(0);
   });
 
   it('推荐话术存在且不含负面词', () => {

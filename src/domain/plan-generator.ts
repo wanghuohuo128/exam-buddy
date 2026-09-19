@@ -11,7 +11,6 @@ import type {
   Result,
   SequenceItem,
   SerialGateState,
-  Settings,
   StageId,
   Subject,
   Task,
@@ -316,10 +315,6 @@ function buildCrashReviewItems(chapters: Chapter[], phases: PhaseDef[]): Sequenc
     }
   }
   return items;
-}
-
-export interface DailyAggregate {
-  dailyPlan: DailyPlan;
 }
 
 function buildDailyPlan(
@@ -775,11 +770,6 @@ function probeSerialEndDate(input: {
     }
   }
   return lastTaskDate;
-}
-
-/** 从设置推导例外日中的 P4 区间是否启用 */
-export function crashDaysEnabled(settings: Settings, exceptions: ExceptionDay[]): boolean {
-  return settings.crashLeaveConfirmed && exceptions.some((day) => day.type === 'crash');
 }
 
 export { BASIC_STAGE_RATIO, CRASH_DAY_BUDGET_MINUTES };

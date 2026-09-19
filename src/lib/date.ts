@@ -60,12 +60,6 @@ export function isWeekend(key: DateKey): boolean {
   return isWeekendFns(parseDateKey(key));
 }
 
-/** 周一=1 … 周日=7 */
-export function isoWeekday(key: DateKey): number {
-  const day = parseDateKey(key).getDay();
-  return day === 0 ? 7 : day;
-}
-
 /** 所在周的周一 */
 export function startOfWeekKey(key: DateKey): DateKey {
   return formatDateKey(startOfWeek(parseDateKey(key), { weekStartsOn: 1 }));
@@ -97,26 +91,6 @@ export function nowIso(now: Date = new Date()): IsoTs {
   return now.toISOString();
 }
 
-export function isBefore(a: DateKey, b: DateKey): boolean {
-  return diffDays(a, b) > 0;
-}
-
-export function isSameOrBefore(a: DateKey, b: DateKey): boolean {
-  return diffDays(a, b) >= 0;
-}
-
-export function isSameOrAfter(a: DateKey, b: DateKey): boolean {
-  return diffDays(a, b) <= 0;
-}
-
-export function maxKey(a: DateKey, b: DateKey): DateKey {
-  return isSameOrBefore(a, b) ? b : a;
-}
-
-export function minKey(a: DateKey, b: DateKey): DateKey {
-  return isSameOrBefore(a, b) ? a : b;
-}
-
 /** 例外日索引表 */
 export function indexExceptions(days: ExceptionDay[]): Map<DateKey, ExceptionDay> {
   const map = new Map<DateKey, ExceptionDay>();
@@ -141,11 +115,6 @@ export function dayTypeOf(key: DateKey, exceptions: Map<DateKey, ExceptionDay>):
 /** 是否休息日（不排任务、不触发顺延分摊） */
 export function isRestDay(key: DateKey, exceptions: Map<DateKey, ExceptionDay>): boolean {
   return dayTypeOf(key, exceptions) === 'rest';
-}
-
-/** 是否 P4 冲刺特区日 */
-export function isCrashDay(key: DateKey, exceptions: Map<DateKey, ExceptionDay>): boolean {
-  return dayTypeOf(key, exceptions) === 'crash';
 }
 
 /**

@@ -57,17 +57,6 @@ function sortRows(rows: CoverageRow[]): CoverageRow[] {
   );
 }
 
-/** 查询某个被覆盖方科目的全部覆盖行（按章节序号升序） */
-export function queryCoverage(
-  subjectId: string,
-  mappings: CoverageMapping[],
-  chapters: Chapter[],
-): CoverageRow[] {
-  return sortRows(
-    mappings.filter((mapping) => mapping.sourceSubjectId === subjectId).map((mapping) => toRow(mapping, chapters)),
-  );
-}
-
 /** 查询指定科目中**注会未覆盖**的考点（`kind='none'`）；默认仅返回缺口 */
 export function queryUncovered(
   subjectIds: string | string[],

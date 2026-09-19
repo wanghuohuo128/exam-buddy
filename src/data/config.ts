@@ -483,14 +483,6 @@ export const MILESTONES: Milestone[] = [
   },
 ];
 
-/* ==================== 例外日：结账日 + 法定假日 + P4 冲刺特区 ==================== */
-
-/**
- * 春节区间。自 DECISIONS D10 起，春节已纳入统一的 `HOLIDAY_DEFS` 假日表，
- * 这里仅保留导出以兼容旧引用（值必须与 `HOLIDAY_DEFS` 中的春节条目一致）。
- */
-export const SPRING_FESTIVAL_RANGE = { from: '2027-02-05', to: '2027-02-14' };
-
 /** P4 冲刺特区区间（DECISIONS D3）；真源在 `calendar.ts` */
 export const CRASH_RANGE = P4_SPRINT_RANGE;
 
@@ -646,18 +638,6 @@ export const INTENSITY_HINTS: Record<Intensity, string> = {
   steady: '压力小，但注会财管等内容会被自动裁剪',
   standard: '接近排完档，周末投入更大',
   sprint: '三个时段全排满，几乎不再有娱乐时间',
-};
-
-/** 排完档下的科目保留比例：供需比 ≥ 1.05，无需裁剪任何科目（DECISIONS D8） */
-export const COMPLETE_ALLOCATION: Record<string, number> = {
-  'primary-practice': 1.0,
-  'primary-law': 1.0,
-  'intermediate-accounting': 1.0,
-  'intermediate-finance': 1.0,
-  'intermediate-law': 1.0,
-  'cpa-accounting': 1.0,
-  'cpa-law': 1.0,
-  'cpa-finance': 1.0,
 };
 
 /** 稳健档下的科目保留比例（DECISIONS D2 第 3 条，供需比 < 1 时使用） */

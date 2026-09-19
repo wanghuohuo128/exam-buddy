@@ -177,5 +177,3 @@ export const CHAPTER_ROWS: ChapterRow[] = RAW.map(
     isKeyChapter: importance >= 4,
   }),
 );
-
-export const TOTAL_CHAPTER_COUNT = CHAPTER_ROWS.length;

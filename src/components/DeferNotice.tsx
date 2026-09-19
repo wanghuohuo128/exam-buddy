@@ -1,6 +1,5 @@
 import type { DateKey } from '@/types';
 import { DEFER } from '@/copy/strings';
-import { formatMinutes } from '@/lib/format';
 
 /** 顺延告知卡：说明「昨天差了多少、摊到哪几天、每天加多少」。 */
 export interface DeferNoticeProps {
@@ -42,9 +41,4 @@ export default function DeferNotice({
       </div>
     </div>
   );
-}
-
-/** 欠账摘要行（列表内嵌用） */
-export function DeferSummaryLine({ minutes }: { minutes: number }): JSX.Element {
-  return <span className="chip-todo">{formatMinutes(minutes)}</span>;
 }

@@ -1,5 +1,5 @@
 import { STRINGS } from '@/copy/strings';
-import { assertCleanCopy, scanCopy } from '@/copy/copy-rules';
+import { scanCopy } from '@/copy/copy-rules';
 
 /**
  * 文案守卫：dev 模式下全量扫描文案树，命中负面清单即在控制台与页面顶部告警。
@@ -10,11 +10,6 @@ import { assertCleanCopy, scanCopy } from '@/copy/copy-rules';
 export function runCopyGuard(): { ok: boolean; hits: { path: string; word: string; value: string }[] } {
   const hits = scanCopy(STRINGS);
   return { ok: hits.length === 0, hits };
-}
-
-/** 断言文案树干净——供测试用例直接调用 */
-export function assertCleanStrings(): ReturnType<typeof assertCleanCopy> {
-  return assertCleanCopy(STRINGS);
 }
 
 /** dev 环境挂载可视化告警横幅 */

@@ -265,12 +265,6 @@ export async function ensureSeeded(startDate: string): Promise<SeedResult> {
   };
 }
 
-/** 仅重建题库（题库升级时使用） */
-export async function reseedQuestions(): Promise<number> {
-  await db.questions.bulkPut(ALL_QUESTIONS);
-  return ALL_QUESTIONS.length;
-}
-
 /**
  * 由当前设置推导例外日（结账日 / 法定假日 / P4 特区）。
  * 任何会影响日历的设置变更（结账日开关、假日轻量开关、P4 请假确认）都应调用本函数重建。
@@ -294,9 +288,4 @@ export async function reseedExceptionsFor(settings: Settings, startDate: string)
     await db.exceptions.bulkPut(exceptions);
   });
   return exceptions.length;
-}
-
-/** 重置为出厂状态（设置页「清空数据」用） */
-export async function resetSeed(): Promise<void> {
-  await db.appMeta.clear();
 }

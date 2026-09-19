@@ -56,8 +56,6 @@ export const MAX_SUBJECTS_PER_DAY = 3;
 export const REVIEW_MAX_MINUTES_PER_DAY = 20;
 /** 单次复习最多题数 */
 export const REVIEW_MAX_QUESTIONS = 5;
-/** 每题复习耗时（分钟） */
-export const REVIEW_MINUTES_PER_QUESTION = 2;
 
 /* ==================== 任务构造参数 ==================== */
 
@@ -69,10 +67,6 @@ export const MIN_LESSON_MINUTES = 20;
 export const CHAPTER_MIN_MINUTES = 30;
 /** 被降级为「只自测」的章节任务时长 */
 export const DEGRADED_QUIZ_MINUTES = 15;
-/** 章节自测基础时长 */
-export const CHAPTER_QUIZ_MINUTES = 15;
-/** 首次 wei到第几讲层级 --- 保留字段：默认从第一讲开始 */
-export const DEFAULT_START_LESSON = 1;
 
 /* ==================== 认知识别（DECISIONS D5 落地） ==================== */
 
@@ -239,15 +233,6 @@ export function computeChapterMinutes(
   });
   return result;
 }
-
-/* ==================== 阶段与 supr日 ==================== */
-
-export const PHASE_LABELS: Record<string, string> = {
-  P1: '筑基期',
-  P2: '攻坚期',
-  P3: '注会攻坚期',
-  P4: '终极冲刺',
-};
 
 export interface PhaseRange {
   id: string;
