@@ -274,6 +274,7 @@ export const REMINDER = {
   enableTitle: '开启提醒',
   enableNote: '我们只在你说要的时候才请求授权',
   enableButton: '开启浏览器通知',
+  disableButton: '关掉浏览器通知',
   icsButton: '导出到日历',
   icsTitle: '日历提醒（最可靠）',
   icsNote: 'iOS 上的网页推送可能收不到，用系统日历最稳。',
@@ -287,6 +288,13 @@ export const REMINDER = {
     `${slotName} ${minutes} 分钟 · ${subject}`,
   notifyList: (subject: string, minutes: number): string => `${subject} · 约 ${minutes} 分钟`,
   taskReminderPrefix: '该看这一讲了',
+
+  /* 今日任务卡（ARCH 1.4 L0）：冷启动 / 从后台切回时的一次性提示 */
+  todayCardTitle: '今天先看这些',
+  todayCardSubtitle: (count: number, minutes: number): string => `还有 ${count} 项 · 约 ${minutes} 分钟`,
+  todayCardMore: (count: number): string => `后面还有 ${count} 项`,
+  todayCardGo: '去打卡',
+  todayCardLater: '晚点再说',
 };
 
 export const DEFER = {

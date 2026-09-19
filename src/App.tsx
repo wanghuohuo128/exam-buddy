@@ -2,6 +2,8 @@ import { Navigate, Route, HashRouter as Router, Routes, useLocation } from 'reac
 import { COMMON } from '@/copy/strings';
 import { useBootstrap, useSettings } from '@/store/hooks';
 import BottomNav from '@/components/BottomNav';
+import ReminderWatcher from '@/components/ReminderWatcher';
+import TodayTaskModal from '@/components/TodayTaskModal';
 import Onboarding from '@/pages/Onboarding';
 import Home from '@/pages/Home';
 import Plan from '@/pages/Plan';
@@ -62,6 +64,9 @@ export default function App(): JSX.Element {
     <Router>
       <div className="min-h-full pb-16">
         <Shell />
+        {/* L1 提醒调度 + L0 今日任务卡（都不渲染可见内容，见各自组件注释） */}
+        <ReminderWatcher />
+        <TodayTaskModal />
       </div>
     </Router>
   );

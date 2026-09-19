@@ -55,6 +55,15 @@ export default function Settings(): JSX.Element {
     }
   }
 
+  /** 关掉提醒开关：只写设置，不动浏览器权限（用户可能只是暂时不想被提醒） */
+  async function handleToggleNotification(enabled: boolean): Promise<void> {
+    if (enabled) {
+      await handleEnableNotification();
+      return;
+    }
+    await updateSettings({ notificationEnabled: false });
+  }
+
   function handleExportIcs(): void {
     const content = buildTaskIcs({
       tasks: rangeTasks,
@@ -249,9 +258,23 @@ export default function Settings(): JSX.Element {
           <p className="muted">{tierNote(resolveTier(), isIosDevice())}</p>
           <div className="mt-3 flex gap-2">
             {isNotificationSupported() ? (
-              <button type="button" className="btn-primary flex-1" onClick={() => void handleEnableNotification()}>
-                {notifyState === 'granted' ? SETTINGS.notificationOn : REMINDER.enableButton}
-              </button>
+              settings?.notificationEnabled === true && notifyState === 'granted' ? (
+                <button
+                  type="button"
+                  className="btn-ghost flex-1"
+                  onClick={() => void handleToggleNotification(false)}
+                >
+                  {REMINDER.disableButton}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn-primary flex-1"
+                  onClick={() => void handleToggleNotification(true)}
+                >
+                  {notifyState === 'granted' ? SETTINGS.notificationOn : REMINDER.enableButton}
+                </button>
+              )
             ) : null}
             <button type="button" className="btn-ghost flex-1" onClick={handleExportIcs}>
               {REMINDER.icsButton}
