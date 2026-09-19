@@ -21,6 +21,7 @@ import { todayKey, diffDays } from '@/lib/date';
 import { formatMinutes, safeRate } from '@/lib/format';
 import { pickEncouragement, pickWords, recentEncouragementIds, recentWordIds } from '@/domain/rewards';
 import { computeDebt } from '@/domain/deferral';
+import { DEFAULT_WORD_COUNT_PER_CHECK_IN } from '@/domain/constants';
 import { isPlannedIdleDay } from '@/domain/idle-day';
 import TopBar from '@/components/TopBar';
 import TaskCard from '@/components/TaskCard';
@@ -139,7 +140,7 @@ export default function Home(): JSX.Element {
       ? []
       : pickWords({
           words,
-          count: settings?.wordCountPerCheckIn ?? 3,
+          count: settings?.wordCountPerCheckIn ?? DEFAULT_WORD_COUNT_PER_CHECK_IN,
           recentIds: recentWordIdList,
           seed: `${today}-${task.id}`,
         });

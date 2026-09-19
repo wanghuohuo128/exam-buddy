@@ -2,15 +2,17 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { GradeResult, WrongQuestion } from '@/types';
 import { COMMON, QUIZ } from '@/copy/strings';
+import { DEFAULT_QUIZ_COUNT_PER_CHAPTER } from '@/domain/constants';
 import { db } from '@/db/db';
 import {
   buildQuizAttempt,
+  foreignQuestionCount,
   pickQuestions,
   resolveQuizChapterId,
   grade,
   updateWrongBook,
 } from '@/domain/quiz';
-import { useAllQuestions, useDoneTasks, useSettings, useTodayMainTasks, useWrongQuestions } from '@/store/hooks';
+import { useAllQuestions, useChapterMap, useDoneTasks, useSettings, useTodayMainTasks, useWrongQuestions } from '@/store/hooks';
 import { questionsOfChapter } from '@/data/questions';
 import { nowIso, todayKey } from '@/lib/date';
 import TopBar from '@/components/TopBar';
@@ -26,6 +28,7 @@ export default function Quiz(): JSX.Element {
   const chapterId = params.get('chapter') ?? '';
   const settings = useSettings();
   const allQuestions = useAllQuestions();
+  const chapterMap = useChapterMap();
   const wrongQuestions = useWrongQuestions();
   const todayTasks = useTodayMainTasks();
   const doneTasks = useDoneTasks();
@@ -61,14 +64,23 @@ export default function Quiz(): JSX.Element {
       chapterId: resolvedChapterId,
       subjectId,
       questions: allQuestions,
-      count: settings?.quizCountPerChapter ?? 10,
+      count: settings?.quizCountPerChapter ?? DEFAULT_QUIZ_COUNT_PER_CHAPTER,
       seed: `${today}-${resolvedChapterId}`,
     });
   }, [allQuestions, resolvedChapterId, settings, today]);
 
+  /** 不在本章题池里的题数（同科目补齐）—— > 0 时页面要说明，避免章节正确率被误读 */
+  const foreignCount = useMemo(
+    () => foreignQuestionCount(questions, resolvedChapterId),
+    [questions, resolvedChapterId],
+  );
+
   const [index, setIndex] = useState<number>(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [result, setResult] = useState<GradeResult | null>(null);
+
+  /** 当前测的章节名（兜底场景由解析结果得来，见 DECISIONS 遗留 #2） */
+  const chapterTitle = chapterMap.get(resolvedChapterId)?.title ?? '';
 
   const current = questions[index];
   const gradedMap = useMemo(() => {
@@ -119,10 +131,10 @@ export default function Quiz(): JSX.Element {
       setIndex(index + 1);
       return;
     }
-    submit();
+    void submit();
   }
 
-  function submit(): void {
+  async function submit(): Promise<void> {
     const graded = grade(questions, answers);
     setResult(graded);
     const now = nowIso();
@@ -142,7 +154,15 @@ export default function Quiz(): JSX.Element {
     }
     /* KI-1：chapterId 写**实际作答**的章节（兜底场景用解析结果，不得写空值），
      * 否则同一天多次裸 /quiz 自测会共用 `attempt-<今天>-` 这个 id 互相覆盖。
-     * 记录的字段 / 时机 / source 语义与原先完全一致。 */
+     * 记录的字段 / 时机 / source 语义与原先完全一致。
+     *
+     * 同一天同一章做第 2 套起，id 追加序号（`-2`、`-3`…）—— 见 DECISIONS 遗留 #3：
+     * 此前 id 只按 `date + chapter` 定，第二套会把第一套覆盖掉。 */
+    const sameDayCount = await db.attempts
+      .where('date')
+      .equals(today)
+      .filter((item) => item.chapterId === resolvedChapterId)
+      .count();
     void db.attempts.put(
       buildQuizAttempt({
         date: today,
@@ -150,6 +170,7 @@ export default function Quiz(): JSX.Element {
         questionIds: graded.questionIds,
         correctCount: graded.correctCount,
         totalCount: graded.totalCount,
+        seq: sameDayCount + 1,
       }),
     );
     showToast(QUIZ.wrongCollected);
@@ -158,11 +179,16 @@ export default function Quiz(): JSX.Element {
   return (
     <div className="min-h-full bg-cream pb-24">
       <TopBar
-        title={QUIZ.title}
+        /* DECISIONS 遗留 #2：兜底进来自测的人不知道测的是哪一章 —— 标题带上章节名 */
+        title={chapterTitle ? QUIZ.titleOf(chapterTitle) : QUIZ.title}
         subtitle={result ? QUIZ.resultTitle(result.correctCount, result.totalCount) : QUIZ.progress(index + 1, questions.length)}
       />
 
       <main className="mx-auto max-w-md px-4 py-4">
+        {/* 题池不够时会用同科目其它章节补齐，必须明说，否则章节正确率会被误读 */}
+        {foreignCount > 0 ? (
+          <p className="muted mb-2">{QUIZ.mixedChapters(foreignCount)}</p>
+        ) : null}
         {current ? (
           <QuizCard
             question={current}

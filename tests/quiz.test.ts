@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { buildQuizAttempt, dueWrongQuestions, grade, pickQuestions, resolveQuizChapterId, scheduleEbbinghaus, sortWrongQuestions, updateWrongBook } from '@/domain/quiz';
+import { buildQuizAttempt, dueWrongQuestions, foreignQuestionCount, grade, pickQuestions, resolveQuizChapterId, scheduleEbbinghaus, sortWrongQuestions, updateWrongBook } from '@/domain/quiz';
 import { fillDay } from '@/domain/slot-filler';
 import { ALL_QUESTIONS, getQuestionStats, questionsOfChapter } from '@/data/questions';
 import { DEFAULT_TIME_SLOTS } from '@/data/config';
+import { DEFAULT_QUIZ_COUNT_PER_CHAPTER, QUIZ_COUNT_MAX, QUIZ_COUNT_MIN } from '@/domain/constants';
 import { makeChapters, makeSettings, makeTask, NOW } from './helpers/fixtures';
 import type { GradedAnswer, Question, WrongQuestion } from '@/types';
 
@@ -374,5 +375,69 @@ describe('KI-1 · 裸 /quiz 的章节兜底 resolveQuizChapterId', () => {
         totalCount: 0,
       }).chapterId,
     ).toBe(HAS_QUESTIONS);
+  });
+});
+
+describe('自测题量口径 · 混章提示 · 同日 id 去重（DECISIONS 遗留 #2 / #3）', () => {
+  it('默认题量落在 ARCH 允许区间内', () => {
+    expect(DEFAULT_QUIZ_COUNT_PER_CHAPTER).toBeGreaterThanOrEqual(QUIZ_COUNT_MIN);
+    expect(DEFAULT_QUIZ_COUNT_PER_CHAPTER).toBeLessThanOrEqual(QUIZ_COUNT_MAX);
+  });
+
+  it('默认题量下，绝大多数章节不会触发「同科目补齐」', () => {
+    const perChapter = new Map<string, number>();
+    for (const item of ALL_QUESTIONS) {
+      perChapter.set(item.chapterId, (perChapter.get(item.chapterId) ?? 0) + 1);
+    }
+    const counts = [...perChapter.values()];
+    const enough = counts.filter((n) => n >= DEFAULT_QUIZ_COUNT_PER_CHAPTER).length;
+    // 题库现状：122 章 / 416 题，绝大多数章节题池 ≥ 默认题量
+    expect(enough / counts.length).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it('题池 ≥ 默认题量的章节，抽出来的题全部来自本章', () => {
+    const chapterId =
+      [...ALL_QUESTIONS].find(
+        (item) =>
+          ALL_QUESTIONS.filter((other) => other.chapterId === item.chapterId).length >=
+          DEFAULT_QUIZ_COUNT_PER_CHAPTER,
+      )?.chapterId ?? '';
+    expect(chapterId.length).toBeGreaterThan(0);
+    const subjectId = ALL_QUESTIONS.find((item) => item.chapterId === chapterId)?.subjectId ?? '';
+    const picked = pickQuestions({
+      chapterId,
+      subjectId,
+      questions: ALL_QUESTIONS,
+      count: DEFAULT_QUIZ_COUNT_PER_CHAPTER,
+      seed: 'quiz-count-check',
+    });
+    expect(picked).toHaveLength(DEFAULT_QUIZ_COUNT_PER_CHAPTER);
+    expect(foreignQuestionCount(picked, chapterId)).toBe(0);
+  });
+
+  it('foreignQuestionCount 只数「不在目标章节」的题', () => {
+    const questions = [
+      q({ id: 'q-a', chapterId: 'c01' }),
+      q({ id: 'q-b', chapterId: 'c01' }),
+      q({ id: 'q-c', chapterId: 'c02' }),
+    ];
+    expect(foreignQuestionCount(questions, 'c01')).toBe(1);
+    expect(foreignQuestionCount(questions, 'c02')).toBe(2);
+    expect(foreignQuestionCount([], 'c01')).toBe(0);
+  });
+
+  it('同一天同一章的第二套自测 id 追加序号，不再覆盖第一套', () => {
+    const base = {
+      date: '2026-09-21' as const,
+      chapterId: 'cpa-accounting-ch01',
+      questionIds: ['q-1'],
+      correctCount: 1,
+      totalCount: 1,
+    };
+    const first = buildQuizAttempt({ ...base, seq: 1 });
+    const second = buildQuizAttempt({ ...base, seq: 2 });
+    expect(first.id).toBe('attempt-2026-09-21-cpa-accounting-ch01');
+    expect(second.id).toBe('attempt-2026-09-21-cpa-accounting-ch01-2');
+    expect(second.id).not.toBe(first.id);
   });
 });

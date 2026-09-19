@@ -229,6 +229,8 @@ export const PROGRESS = {
 
 export const QUIZ = {
   title: '章节自测',
+  /* 标题带上正在测的章节名（DECISIONS 遗留 #2） */
+  titleOf: (chapterTitle: string): string => `章节自测 · ${chapterTitle}`,
   progress: (cur: number, total: number): string => `第 ${cur} / ${total} 题`,
   typeSingle: '单选',
   typeMultiple: '多选',
@@ -250,6 +252,9 @@ export const QUIZ = {
   finishCheckIn: '完成打卡',
   noQuestions: '这一章的题还在路上',
   lockedHint: '看完课再来测会更顺手，想直接测也完全可以',
+  /* 题库每章 2–4 题，设置里的自测题量大于本章题池时 pickQuestions 会用同科目其它章节补齐。
+   * 这种「混章」必须在页面上说清楚，否则 attempt 记在本章名下，章节正确率会被误读。 */
+  mixedChapters: (foreign: number): string => `本套还有 ${foreign} 题来自同科其它章节`,
   /* KI-1：裸 /quiz（未指定章节）且兜底也取不到章节时的中性文案。
    * 旧文案说"这一章"，但无参场景根本没有"这一章"，属于误导；带 ?chapter= 的
    * 既有场景继续用上面那两条，不改。 */

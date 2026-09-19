@@ -23,6 +23,23 @@ export const SERIAL_END_GUARD_DAYS = 7;
  */
 export const P1_SERIAL_DEMAND_MINUTES = 25002;
 
+/* ==================== 设置项默认值 / 取值范围（单一来源） ==================== */
+
+/**
+ * 每章自测默认题量（ARCH：3 | 5 | 8）。
+ *
+ * 题库现状是每章 2–4 题，取 3 基本不会触发「同科目其它章节补齐」；此前默认 10，
+ * 一套题里大半不是本章的题，而 attempt 仍记在本章名下 —— 章节正确率会被误读。
+ */
+export const DEFAULT_QUIZ_COUNT_PER_CHAPTER = 3;
+/** 自测题量的可选区间（设置页输入框上下限，与 ARCH 的 3 | 5 | 8 一致） */
+export const QUIZ_COUNT_MIN = 3;
+export const QUIZ_COUNT_MAX = 8;
+/** 每次打卡展示的单词数（ARCH 1–2、PRD 默认 2） */
+export const DEFAULT_WORD_COUNT_PER_CHECK_IN = 2;
+/** 提醒提前量默认值（PRD：默认 5 分钟） */
+export const DEFAULT_NOTIFICATION_LEAD_MINUTES = 5;
+
 /* ==================== 计划可行性 ==================== */
 
 /** 供需比达标线：supply / demand ≥ 1.05 视为可行 */

@@ -73,6 +73,9 @@ export function resolveQuizChapterId(input: {
  *
  * 字段 / 时机 / `source` 语义与原先内联写法**完全一致**，只是把取值来源
  * 从「URL 原始参数」换成「实际作答的那套题所属章节」。
+ *
+ * `seq`：同一天同一章节的第几套（第一套保持 `attempt-<date>-<chapter>` 的既有 id 形态，
+ * 第二套起追加序号）。此前 id 只有 `date + chapter`，同一天同一章做第二次会把第一套覆盖掉。
  */
 export function buildQuizAttempt(input: {
   date: DateKey;
@@ -80,9 +83,12 @@ export function buildQuizAttempt(input: {
   questionIds: string[];
   correctCount: number;
   totalCount: number;
+  seq?: number;
 }): QuizAttempt {
+  const base = `attempt-${input.date}-${input.chapterId}`;
+  const seq = input.seq ?? 1;
   return {
-    id: `attempt-${input.date}-${input.chapterId}`,
+    id: seq > 1 ? `${base}-${seq}` : base,
     chapterId: input.chapterId,
     date: input.date,
     questionIds: input.questionIds,
@@ -91,6 +97,14 @@ export function buildQuizAttempt(input: {
     durationSec: 0,
     source: 'chapter',
   };
+}
+
+/**
+ * 本套题里**不属于目标章节**的题数（同科目补齐进来的）。
+ * 用于页面提示「本套还有 N 题来自同科其它章节」—— 库小的时候必然发生，不该瞒着用户。
+ */
+export function foreignQuestionCount(questions: Question[], chapterId: string): number {
+  return questions.filter((question) => question.chapterId !== chapterId).length;
 }
 
 /** 从章节题库抽题，不足时用同科目其它章节补齐 */

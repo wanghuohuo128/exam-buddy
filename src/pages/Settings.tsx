@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { COMMON, REMINDER, SETTINGS } from '@/copy/strings';
 import { INTENSITY_HINTS, INTENSITY_ORDER, INTENSITY_PRESETS } from '@/data/config';
+import { DEFAULT_QUIZ_COUNT_PER_CHAPTER, QUIZ_COUNT_MAX, QUIZ_COUNT_MIN } from '@/domain/constants';
 import { HOLIDAY_DEFS } from '@/data/calendar';
 import { useAppStore } from '@/store/useAppStore';
 import { useChapters, useSettings, useSlots, useSubjects, useTasksRange } from '@/store/hooks';
@@ -315,9 +316,9 @@ export default function Settings(): JSX.Element {
             <span className="field-label">{SETTINGS.quizCountTitle}</span>
             <input
               type="number"
-              min={5}
-              max={30}
-              value={settings?.quizCountPerChapter ?? 10}
+              min={QUIZ_COUNT_MIN}
+              max={QUIZ_COUNT_MAX}
+              value={settings?.quizCountPerChapter ?? DEFAULT_QUIZ_COUNT_PER_CHAPTER}
               onChange={(event) =>
                 void updateSettings({ quizCountPerChapter: Number(event.target.value) })
               }

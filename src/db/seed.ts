@@ -1,5 +1,5 @@
 import type { Chapter, ChapterLevel, ExceptionDay, Settings } from '@/types';
-import { chapterIdOf, computeChapterMinutes, resolveCognitive, resolveMemoryHeavy, resolveSlotPreference } from '@/domain/constants';
+import { chapterIdOf, computeChapterMinutes, DEFAULT_NOTIFICATION_LEAD_MINUTES, DEFAULT_QUIZ_COUNT_PER_CHAPTER, DEFAULT_WORD_COUNT_PER_CHECK_IN, resolveCognitive, resolveMemoryHeavy, resolveSlotPreference } from '@/domain/constants';
 import { CHAPTER_ROWS } from '@/data/chapters';
 import { CPA_TEACHER_BY_SUBJECT, DONGAO_COURSE_NAME } from '@/data/dongao';
 import {
@@ -109,15 +109,16 @@ export function buildDefaultSettings(startDate: string, nowIso: string): Setting
       weekend: preset.weekendBudget,
     },
     crashLeaveConfirmed: false,
-    quizCountPerChapter: 10,
+    quizCountPerChapter: DEFAULT_QUIZ_COUNT_PER_CHAPTER,
     deferWindowDays: 7,
     deferMaxMinutesPerDay: 45,
     deferMaxRatioPerDay: 0.3,
     reviewIntervals: [1, 3, 7],
     wrongToMasterCount: 2,
-    notificationEnabled: true,
-    notificationLeadMinutes: 10,
-    wordCountPerCheckIn: 3,
+    /* PRD：默认关闭 —— 「我们只在你说要的时候才请求授权」，授权后由设置页开关控制 */
+    notificationEnabled: false,
+    notificationLeadMinutes: DEFAULT_NOTIFICATION_LEAD_MINUTES,
+    wordCountPerCheckIn: DEFAULT_WORD_COUNT_PER_CHECK_IN,
     lunchSlotEnabled: false,
     commuteSlotEnabled: false,
     // DECISIONS D9：结账日（月末最后 1 天 + 每月 1/2/3 号）默认启用，每日留 1 小时轻量
