@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { generatePlan } from '@/domain/plan-generator';
 import { computeDayFill, summarizeSlotCapacity } from '@/domain/capacity';
 import { insertReminderTasks } from '@/domain/milestones';
-import { COURSE_STAGES, DEFAULT_TIME_SLOTS, EXAMS, MILESTONES, SUBJECTS, buildDefaultExceptions } from '@/data/config';
+import { DEFAULT_TIME_SLOTS, MILESTONES, buildDefaultExceptions } from '@/data/config';
 import { indexExceptions } from '@/lib/date';
 import type { PlanResult } from '@/types';
 import { makeChapters, makeContext, makeException, makeSettings, NOW, PLAN_END, START } from './helpers/fixtures';

@@ -274,7 +274,7 @@ export function enterCareMode(input: CareModeInput): {
     }
     dailyPlanUpdates.push({ ...plan, totalPlannedMinutes: target });
     const dayTasks = input.tasks.filter((task) => task.date === date && !task.isBonus && task.status === 'pending');
-    let pool = dayTasks.reduce((sum, task) => sum + task.plannedMinutes, 0);
+    const pool = dayTasks.reduce((sum, task) => sum + task.plannedMinutes, 0);
     if (pool <= 0) {
       continue;
     }

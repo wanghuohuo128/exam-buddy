@@ -263,11 +263,6 @@ export interface FillDayResult {
   expiredSkips: number;
 }
 
-interface CandidateScore {
-  index: number;
-  score: number;
-}
-
 /**
  * D5：注会会计 / 财管的新课（VIDEO）**固定排晨间**。
  * 这些科目的新课 VIDEO 只允许落在晨间时段（工作日/周末晨间），

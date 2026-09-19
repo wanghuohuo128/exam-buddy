@@ -37,14 +37,12 @@ function reminderTitle(milestone: Milestone, lead: number): string {
 /** 为某天插入当日应有的节点提醒任务（T-7 / T-1） */
 export function insertReminderTasks(input: ReminderTaskInput): Task[] {
   const tasks: Task[] = [];
-  let seq = 0;
   for (const milestone of input.milestones) {
     for (const lead of milestone.reminderDays) {
       const reminderDate = addDays(milestone.startDate, -lead);
       if (reminderDate !== input.date) {
         continue;
       }
-      seq += 1;
       tasks.push({
         id: `${input.date}-ms-${milestone.id}-t${lead}`,
         date: input.date,

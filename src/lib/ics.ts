@@ -109,9 +109,16 @@ export interface BuildIcsOptions {
   now?: Date;
 }
 
-/** 生成完整 VCALENDAR 文本（CRLF 结尾） */
+/**
+ * 生成完整 VCALENDAR 文本（CRLF 结尾）。
+ *
+ * `now`（默认当前时间）用于 `DTSTAMP`：RFC 5545 规定 DTSTAMP 是**对象创建时间**，
+ * 与事件开始时间（DTSTART）无关。此前 DTSTAMP 误用了 `event.start`，
+ * 传进来的 `now` 被完全忽略（同时也让 .ics 测试里的 `now` 断言失去意义）。
+ */
 export function buildIcs(options: BuildIcsOptions): string {
   const { events, calName = '会计上岸搭子', prodId = '-//exam-buddy//CN', now = new Date() } = options;
+  const stamp = toIcsUtc(now);
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -124,7 +131,7 @@ export function buildIcs(options: BuildIcsOptions): string {
   for (const event of events) {
     lines.push('BEGIN:VEVENT');
     lines.push(`UID:${event.uid}`);
-    lines.push(`DTSTAMP:${toIcsUtc(event.start)}`);
+    lines.push(`DTSTAMP:${stamp}`);
     lines.push(`DTSTART:${toIcsLocal(event.start)}`);
     lines.push(`DTEND:${toIcsLocal(event.end)}`);
     lines.push(`SUMMARY:${escapeIcsText(event.summary)}`);

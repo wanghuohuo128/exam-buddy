@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildIcs, buildTaskIcs, byteLength, foldLine, toIcsLocal, escapeIcsText } from '@/lib/ics';
+import { buildIcs, buildTaskIcs, byteLength, foldLine, toIcsLocal, toIcsUtc, escapeIcsText } from '@/lib/ics';
 import { makeTask } from './helpers/fixtures';
 
 const CRLF = '\r\n';
@@ -84,6 +84,15 @@ describe('P0-10 · VCALENDAR 结构', () => {
   it('DTSTART 采用本地浮动时间（无 Z / TZID）', () => {
     expect(ics).toContain('DTSTART:20260919T190000');
     expect(ics).not.toContain('DTSTART:20260919T190000Z');
+  });
+
+  it('DTSTAMP 取「生成时间」而非事件开始时间（RFC 5545）', () => {
+    // now = 2026-09-01 00:00 本地 → UTC 时间戳；两条事件的 DTSTART 都不是它
+    const stamps = physicalLines(ics).filter((line) => line.startsWith('DTSTAMP:'));
+    expect(stamps).toHaveLength(2);
+    expect(stamps[0]).toBe(stamps[1]);
+    expect(stamps[0]).toBe(`DTSTAMP:${toIcsUtc(new Date(2026, 8, 1, 0, 0, 0))}`);
+    expect(stamps[0]).not.toBe(`DTSTAMP:${toIcsUtc(new Date(2026, 8, 19, 19, 0, 0))}`);
   });
 
   it('转义与浮动时间工具正确', () => {

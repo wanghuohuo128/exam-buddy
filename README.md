@@ -24,10 +24,11 @@
 ```bash
 npm install          # 安装依赖
 npm run dev          # 开发服务器（默认 http://localhost:5173）
-npm run build        # 类型检查 + 生产构建，产物在 dist/
+npm run build        # 完整类型检查（含测试文件）+ 生产构建，产物在 dist/
 npm run preview      # 本地预览构建产物（验证 PWA / 离线必须用它）
 npm run test         # 领域层单测（vitest，node 环境）
-npm run typecheck:all # 含测试文件的完整类型检查
+npm run lint         # ESLint（TS + react-hooks）
+npm run verify       # 提交前一道过：typecheck:all + lint + test
 npm run icons        # 重新生成 PWA PNG 图标（icon-180/192/512）
 ```
 

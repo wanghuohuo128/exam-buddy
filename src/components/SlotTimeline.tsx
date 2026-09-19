@@ -1,5 +1,5 @@
 import type { SlotId, Task, TimeSlot } from '@/types';
-import { COMMON, HOME } from '@/copy/strings';
+import { COMMON } from '@/copy/strings';
 import { formatMinutes } from '@/lib/format';
 
 /** 当日时段条：按 startTime 排序，展示每个时段的量与完成状态。 */

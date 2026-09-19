@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { COMMON, HOME, ONBOARDING, PLAN, REMINDER, SETTINGS } from '@/copy/strings';
+import { COMMON, ONBOARDING, PLAN, REMINDER, SETTINGS } from '@/copy/strings';
 import { useAppStore } from '@/store/useAppStore';
 import { useSettings, useSnapshots, useSubjects } from '@/store/hooks';
 import { isIosDevice } from '@/lib/ics';

@@ -55,19 +55,6 @@ const plan = (() => {
   return res.data;
 })();
 
-/**
- * DECISIONS D12 派生锚点（ARCH D12 §3.4 / §4）：
- * P1.to 由「两遍 probe」推导（凸出的默认值不再硬编码），其余阶段顺势后移。
- * UI 与本文件的阶段相关断言统一读取 `plan.phases`，与生成器同源。
- */
-const PHASES = plan.phases ?? [];
-const phaseOf = (id: string): { from: string; to: string } =>
-  PHASES.find((phase) => phase.id === id) ?? { from: START, to: START };
-/** 筑基期终点（串行首学完成日）—— 由 probe 派生，实测 2027-02-09 */
-const P1_END = phaseOf('P1').to;
-/** 注会三科主线科目 id（DECISIONS D12 §5.1：需求/排课都收敛到这三科） */
-const CPA_SUBJECT_IDS = new Set(['cpa-accounting', 'cpa-finance', 'cpa-law']);
-
 const mainTasks = plan.tasks.filter((task) => !task.isBonus);
 const tasksByDate = new Map<string, Task[]>();
 for (const task of mainTasks) {

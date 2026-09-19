@@ -53,7 +53,6 @@ export function startCopyGuard(isDev: boolean): void {
     return;
   }
   const message = result.hits.map((h) => `${h.path} 命中「${h.word}」`).join('\n');
-  // eslint-disable-next-line no-console
   console.error(`[copy-guard] 文案负面清单命中 ${result.hits.length} 处：\n${message}`);
   mountBanner(`文案自检未通过（${result.hits.length} 处）：\n${message}`);
 }

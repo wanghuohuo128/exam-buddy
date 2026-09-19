@@ -5,7 +5,6 @@ import type {
   DateKey,
   DayType,
   ExceptionDay,
-  Milestone,
   PhaseDef,
   PlanContext,
   PlanResult,
