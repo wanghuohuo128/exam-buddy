@@ -47,6 +47,16 @@ npm run icons        # 重新生成 PWA PNG 图标（icon-180/192/512）
 - Service Worker 只在生产构建注册（`import.meta.env.PROD`），开发期不注册，避免缓存干扰
 - 验证步骤：`npm run build && npm run preview` → Chrome DevTools Lighthouse 检查"可安装" → Application → Service Workers 勾 Offline → 刷新应能打开、打卡、做题
 
+## 部署（GitHub Pages）
+
+线上地址：**https://wanghuohuo128.github.io/exam-buddy/**（HTTPS，可直接「添加到主屏幕」）
+
+- 流水线：`.github/workflows/deploy-pages.yml` —— 推 `master` 即自动 `npm ci` → `npm run build`（含 typecheck）→ 发布到 Pages；也可在 Actions 页手动 `workflow_dispatch`
+- 构建产物不入仓库（`dist/` 在 `.gitignore`），由 CI 现场构建；Pages 的 Source 为 **GitHub Actions**（非 branch）
+- `vite.config.ts` 的 `base: './'` 是子路径托管的前提，改为绝对路径会导致 `/exam-buddy/` 下资源 404
+- 手机安装：Chrome/Safari 打开上面的地址 → 分享/菜单 → 添加到主屏幕；首次联网打开后 Service Worker 会缓存 App Shell，之后可离线使用
+- 注意：路由是 `HashRouter`，深链接形如 `.../exam-buddy/#/quiz`；直接访问 `/exam-buddy/quiz` 会 404（Pages 无 SPA 回退），属预期
+
 ## 提醒（四层降级，不依赖 Web Push）
 
 | 层 | 手段 | 可靠性 |
